@@ -4,6 +4,47 @@ All notable changes to this project are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.2.0] — 2026-12-07
+
+### Added
+
+- `AzureAppConfigSource::with_keys` and `AzureAppConfigSource::with_key_prefix`
+  for local, ASCII case-insensitive key filtering applied *before* Key Vault
+  reference handling and hierarchical nesting. Unrelated keys, unrelated Key
+  Vault references, and unrelated leaf/branch shape collisions in a shared
+  App Configuration store no longer fail or leak into a service's store.
+- `AzureAppConfigSource::ignore_blank_values` (off by default) to omit empty
+  or whitespace-only App Configuration entries (and clear earlier labels for the
+  same key) so blank placeholders do not shadow lower-priority layers such as
+  Key Vault.
+- `AzureAppConfigSource::with_max_pages` (default `100`, clamped to at least
+  `1`) and `AzureAppConfigSource::with_max_retries` (default `3`) to bound
+  pagination and transient retry behavior.
+
+### Security & Reliability
+
+- `AzureAppConfigSource` now validates the configured endpoint URL on `load()`
+  before acquiring an Entra ID token, builds the first page URL directly from
+  the validated endpoint, redacts credentials/queries from error messages,
+  enforces exact same-origin `@nextLink` resolution (blocking cross-origin,
+  protocol-relative, scheme-downgrade, fragment-bearing, and credential-bearing
+  continuation links before sending Entra ID bearer tokens), detects repeated
+  pagination URLs, and disables automatic HTTP redirects on the default
+  `reqwest::Client`.
+- Key Vault reference detection now matches the media type case-insensitively
+  per RFC 9110 (stripping `;...` parameters) and requires `https://` URIs
+  targeting a recognized Azure Key Vault or Managed HSM host suffix and
+  `/secrets/<name>` path (without embedded credentials or fragments) before
+  sending Entra ID bearer tokens.
+- Response reads are bounded (16 MiB for JSON payloads, 4 KiB for error
+  snippets), the default `reqwest::Client` sets a 10-second per-request
+  timeout, and both App Configuration and Key Vault requests retry transient
+  failures (transport errors, mid-body drops, timeouts, `408`, `429`, and
+  `5xx`) with capped exponential backoff (honoring numeric `Retry-After` /
+  `retry-after-ms`) while failing immediately on non-retryable `4xx` responses
+  and invalid JSON.
+
 ## [1.1.0] — 2026-08-21
 
 ### Added

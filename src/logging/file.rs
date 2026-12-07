@@ -90,13 +90,12 @@ mod tests {
         let dir = tempfile::TempDir::new().unwrap();
         let dir_path = dir.path().to_string_lossy().to_string();
 
-        // Create a file with an old modification time
+        // Create a file with an old modification time (Jan 1 2020)
         let old_file = dir.path().join("app.log.2020-01-01");
-        File::create(&old_file).unwrap();
-
-        // Set mtime to Jan 1 2020
         let old_time = UNIX_EPOCH + Duration::from_secs(1577836800); // 2020-01-01
-        filetime::set_file_mtime(&old_file, filetime::FileTime::from_system_time(old_time))
+        File::create(&old_file)
+            .unwrap()
+            .set_modified(old_time)
             .unwrap();
 
         cleanup_old_files(&dir_path, "app.log", 30);

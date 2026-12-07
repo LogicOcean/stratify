@@ -22,10 +22,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let eight_days_ago = SystemTime::now()
         .checked_sub(Duration::from_secs(8 * 24 * 60 * 60))
         .ok_or("the system clock is before the unix epoch")?;
-    filetime::set_file_mtime(
-        &stale_file,
-        filetime::FileTime::from_system_time(eight_days_ago),
-    )?;
+    fs::File::options()
+        .write(true)
+        .open(&stale_file)?
+        .set_modified(eight_days_ago)?;
 
     let file = FileConfig::new(directory.to_string_lossy().into_owned())
         .with_rotation(Rotation::Hourly)

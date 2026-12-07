@@ -1,6 +1,6 @@
 [package]
 name = "stratify"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 rust-version = "1.88.0"
 description = "Layered configuration and structured logging for Rust services: pluggable sources, priority merging, typed access, and a tracing facade"
@@ -44,10 +44,8 @@ opentelemetry-http = { version = "0.32", features = ["reqwest-blocking"], option
 
 [dev-dependencies]
 tempfile = "3"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread"] }
 azure_identity = "1"
-# Sets file mtimes in the log-retention tests.
-filetime = "0.2"
 
 [features]
 default = []

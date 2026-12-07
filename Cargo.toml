@@ -46,8 +46,6 @@ opentelemetry-http = { version = "0.32", features = ["reqwest-blocking"], option
 tempfile = "3"
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread"] }
 azure_identity = "1"
-# Sets file mtimes in the log-retention tests.
-filetime = "0.2"
 
 [features]
 default = []

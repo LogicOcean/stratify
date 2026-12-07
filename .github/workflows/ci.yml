@@ -87,6 +87,10 @@ jobs:
       # behavioural suite already runs on stable.
       - name: Check (all features on MSRV)
         run: cargo check --all-targets --all-features
+        env:
+          # Select transitive dependency versions compatible with rust-version
+          # rather than failing when an upstream crate bumps its own MSRV.
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
 
   deny:
     name: cargo-deny

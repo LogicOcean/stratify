@@ -8,7 +8,12 @@
 [advisories]
 # Fail on any crate with a known security advisory.
 yanked = "deny"
-ignore = []
+ignore = [
+    # `chrono` is an unmaintained-notice-only transitive dependency of
+    # `opentelemetry-application-insights` 0.45 (optional `appinsights` feature);
+    # stratify itself uses `time`.
+    "RUSTSEC-2026-0543",
+]
 
 [bans]
 # Multiple versions of the same crate is a smell worth seeing, not a failure.
